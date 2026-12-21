@@ -19,6 +19,11 @@ services:
       dockerfile: backend/Dockerfile
     environment:
       DATABASE_URL: postgresql+psycopg2://cabinet:cabinet@db:5432/cabinet
+      # На сервере задать в .env: API_KEY=<длинная случайная строка>
+      API_KEY: ${API_KEY:-cabinet-dev-key}
+      # Только если фронт публикуется с другого origin (GitHub Pages + бекенд отдельно):
+      # CORS_ORIGINS: https://<login>.github.io
+      CORS_ORIGINS: ${CORS_ORIGINS:-}
     ports:
       - "8000:8000"
     depends_on:
