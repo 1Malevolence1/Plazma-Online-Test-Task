@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Кабинет покупателя — заявка</title>
+  <meta name="description" content="Кабинет покупателя: статус обработки заявки, подобранные товары, счёт.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%232456d6'/%3E%3Cpath d='M9 12l7-4 7 4v8l-7 4-7-4z' fill='none' stroke='white' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M9 12l7 4 7-4M16 16v8' fill='none' stroke='white' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#items">Перейти к позициям заявки</a>
+
+  <header class="site-header container">
+    <div class="brand">
+      <span class="brand-logo" aria-hidden="true">
+        <svg viewBox="0 0 24 24" width="22" height="22"><path d="M5 8.5 12 4.5l7 4v7l-7 4-7-4z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M5 8.5l7 4 7-4M12 12.5v7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
+      </span>
+      <div>
+        <div class="brand-name">Кабинет покупателя</div>
+        <div class="brand-sub">ООО «Учебный поставщик»</div>
+      </div>
+    </div>
+    <div class="head-right">
+      <span class="order-chip" id="orderChip">Заявка №…</span>
+      <button class="icon-btn" id="shareBtn" aria-label="Скопировать ссылку на заявку" title="Скопировать ссылку на заявку">
+        <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M6.5 9.5a3 3 0 0 0 4.2 0l2-2a3 3 0 0 0-4.2-4.2l-1 1" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M9.5 6.5a3 3 0 0 0-4.2 0l-2 2a3 3 0 0 0 4.2 4.2l1-1" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      </button>
+      <button class="icon-btn" id="helpBtn" aria-label="Как это работает" title="Как это работает">?</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <section id="printHead" class="print-only"></section>
+    <section id="status" class="card status" aria-live="polite"></section>
+    <section id="items" class="card" aria-label="Позиции заявки"></section>
+    <section id="printReq" class="print-only card"></section>
+  </main>
+
+  <footer class="container site-footer">
+    <p class="footer-note">Все реквизиты и документы учебные. Счёт не предназначен для оплаты.</p>
+  </footer>
+
+  <dialog id="reqDialog" class="req-dialog" aria-labelledby="reqTitle">
+    <div class="req-head">
+      <h2 id="reqTitle">Реквизиты покупателя</h2>
+      <button class="req-close" data-close="reqDialog" aria-label="Закрыть">×</button>
+    </div>
+    <div class="req-body" id="reqBody"></div>
+  </dialog>
+
+  <dialog id="helpDialog" class="req-dialog" aria-labelledby="helpTitle">
+    <div class="req-head">
+      <h2 id="helpTitle">Как это работает</h2>
+      <button class="req-close" data-close="helpDialog" aria-label="Закрыть">×</button>
+    </div>
+    <div class="req-body help-body">
+      <h3>Что значит «В подборе»?</h3>
+      <p>Менеджер ещё подбирает товар поставщика под эту позицию. Цена и срок появятся позже. Пока позиция не входит в счёт и итог — это не нулевая цена и не ошибка.</p>
+      <h3>Как оплатить счёт?</h3>
+      <p>Скачайте счёт в PDF и оплатите по реквизитам из счёта. Отгрузка начнётся после оплаты. В прототипе счёт учебный — платить по нему не нужно.</p>
+      <h3>Почему итог может измениться?</h3>
+      <p>Сейчас итог посчитан по подобранным позициям. Оставшаяся позиция будет предложена отдельно, её стоимость добавится позже — поэтому итог заявки ещё не окончательный.</p>
+    </div>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <noscript><div class="container"><p>Для работы нужен включённый JavaScript.</p></div></noscript>
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

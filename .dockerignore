@@ -1,0 +1,8 @@
+.git
+.gitignore
+.nojekyll
+tests
+README.md
+package.json
+Dockerfile
+docker-compose.yml
