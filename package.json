@@ -3,5 +3,5 @@
   "private": true,
   "type": "module",
   "description": "Учебный прототип кабинета покупателя. Статический сайт без сборки; package.json нужен только для локальных тестов (ES-модули).",
-  "scripts": { "test": "node --test tests/" }
+  "scripts": { "test": "node --test frontend/tests/" }
 }

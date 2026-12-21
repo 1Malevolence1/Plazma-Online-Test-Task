@@ -1,7 +1,7 @@
 .git
 .gitignore
 .nojekyll
-tests
+frontend/tests
 README.md
 package.json
 Dockerfile

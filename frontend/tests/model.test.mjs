@@ -1,4 +1,4 @@
-// Запуск: node --test tests/  (Node.js 18+)
+// Запуск: node --test frontend/tests/  (Node.js 18+)
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
