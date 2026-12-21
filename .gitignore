@@ -1,0 +1,10 @@
+# Ключи доступа к API не должны попадать в репозиторий.
+.env
+.env.*
+!.env.example
+
+__pycache__/
+*.py[cod]
+
+# сборка для Pages (см. .github/workflows/pages.yml)
+_site/

@@ -5,29 +5,98 @@
 - Данные читаются один раз: `GET /api/order` (бекенд) или `data/order.json` (статический фолбэк). Шесть демо-состояний — клиентские маски над реальными данными (селект «Состояние заявки», состояние в `#state`), повторных запросов на переключение нет.
 - Деньги — целые копейки; итог = сумма подобранных позиций, сверяется с `totalKopecks` и с PDF. Позиция 10 «В подборе»: прочерки, не входит в счёт и итог, остаётся в подборе и после оплаты (оплачен счёт по 9 позициям).
 - Экспорт спецификации CSV (9 позиций, разделитель «;», BOM), печать сводки, копирование номера счёта и ссылки.
-- Бекенд: FastAPI + SQLAlchemy + PostgreSQL. Таблицы `payers`, `orders`, `order_items`; сид выполняется один раз, реквизиты и адрес — случайные учебные значения. Эндпоинты: `GET /api/health`, `GET /api/order`, `POST /api/order/pay` (запись в БД; результат виден после перезагрузки страницы).
+- Бекенд: FastAPI + SQLAlchemy + PostgreSQL. Таблицы `payers`, `orders`, `order_items`; сид выполняется один раз, реквизиты и адрес — случайные учебные значения. Эндпоинты: `GET /api/health`, `GET /api/order`, `POST /api/order/pay` (запись в БД; результат виден после перезагрузки страницы). Все три требуют заголовок `X-Api-Key` (см. «Доступ к API»).
+
+## Доступ к API
+Работает только там, где бекенд реально запущен; на Pages API нет (см. «Размещение»).
+Фронтенд передаёт бекенду общий ключ, бекенд сверяет его с переменной окружения `API_KEY`:
+
+| Где | Что |
+| --- | --- |
+| `backend/auth.py` | проверка заголовка `X-Api-Key`, сравнение через `compare_digest`, ответ `401` |
+| `frontend/js/config.js` | тот же ключ на стороне фронта (`API_KEY`, `API_KEY_HEADER`) |
+| `docker-compose.yml` | `API_KEY` из `.env`, по умолчанию `cabinet-dev-key` |
+
+Поднять бекенд, на котором эта проверка имеет смысл, — в разделе «Размещение».
+
+Ограничение, о котором нужно помнить: страница отдаётся браузеру как есть, поэтому ключ из
+`frontend/js/config.js` виден любому, кто откроет исходники или DevTools. Он отсекает обращения
+к API мимо фронта (прямой `curl`, чужие страницы), но **не является аутентификацией покупателя** и
+не скрывает данные заявки — для этого нужна выдача персонального токена/сессии на сервере. Ключ
+при этом обязательно задать: без `API_KEY` поднимается dev-значение, и фронт с dev-ключом работает.
+
+Если фронт и API живут на разных origin (например GitHub Pages + бекенд на сервере), кастомный
+заголовок вызывает предзапрос `OPTIONS` — тогда нужно выставить `CORS_ORIGINS` (см.
+`docker-compose.yml`) и обновить `API_KEY` в `frontend/js/config.js` либо задать его на странице
+через `window.__CABINET_API_KEY__`, не меняя файл.
 
 ## Технологии
-- Фронтенд: HTML/CSS/JS (ES-модули) без сборки; native `<dialog>`/`<details>`; хостинг GitHub Pages.
-- Бекенд: Python 3.12, FastAPI, SQLAlchemy 2.x, PostgreSQL 16, uvicorn; Docker Compose.
+- Фронтенд: HTML/CSS/JS (ES-модули) без сборки; native `<dialog>`/`<details>`; публикуется на GitHub Pages (см. «Размещение»).
+- Бекенд: Python 3.12, FastAPI, SQLAlchemy 2.x, PostgreSQL 16, uvicorn; Docker Compose. В репозитории, но не развёрнут.
 - ИИ: Qwen4-MAX
+## Структура
+```
+buyer-cabinet/
+├── frontend/     # статика: index.html, css/, js/ (в т.ч. config.js — ключ API), data/, assets/, tests/
+├── backend/      # FastAPI + SQLAlchemy (app.py, auth.py, db.py, models.py, seed.py)
+├── Dockerfile    # образ статики (nginx)
+├── backend/Dockerfile
+├── docker-compose.yml
+├── nginx.conf
+├── .github/workflows/pages.yml   # публикация frontend/ на Pages
+├── .env          # ключи (в git не попадает, шаблон — .env.example)
+└── package.json
+```
+
 ## Запуск
 ```bash
-# статика (без бекенда)
-python3 -m http.server 8000            # http://localhost:8000
+# статика (без бекенда) — ровно то, что уезжает на Pages
+cd frontend && python3 -m http.server 8000   # http://localhost:8000
 
-# полный стек (Postgres + FastAPI + фронтенд)
+# полный стек (Postgres + FastAPI + фронтенд) — локально, для проверки бекенда
 docker compose up -d --build           # http://localhost:8000
 
 # тесты
-node --test tests/
+node --test frontend/tests/
 ```
-Открытие `index.html` с диска (`file://`) не работает — нужен сервер.
+Открытие `frontend/index.html` с диска (`file://`) не работает — нужен сервер.
 
-## Публикация
+## Размещение
+Наружу публикуется **только статика** — `frontend/` на GitHub Pages. Бекенд (`backend/`) остаётся
+в репозитории и запускается локально по мере необходимости, но на сервер не ставится: FastAPI +
+PostgreSQL требуют хостинга, а платить за него в этом прототипе не планируется.
+
+Статика при этом не «урезанная» версия интерфейса:
+- данные читаются один раз, и `loadOrder()` при недоступном API берёт `frontend/data/order.json`;
+- шесть состояний заявки — клиентские маски, сервер для их переключения не участвует;
+- `POST /api/order/pay` фронтенд не вызывает вовсе (ручка осталась для проверки извне).
+
+Что не работает без бекенда: оплата не записывается в БД (бейдж «Оплачен» существует только внутри
+демо-состояний), реквизиты читаются из статического JSON, а не из таблицы `payers`, и проверять
+`X-Api-Key` нечем — сама защита остаётся в коде и включится вместе с бекендом.
+
+### GitHub Pages
+Источник — **GitHub Actions**, а не «Deploy from a branch»: у веткового способа из папок доступны
+только корень и `/docs`, поэтому `frontend/` выбрать нельзя. Воркфлоу
+`.github/workflows/pages.yml` копирует `frontend/` в `_site`, выбрасывает `tests/` и публикует
+артефакт как есть (Jekyll при этом не запускается, `.nojekyll` не обязателен).
+
 ```bash
-git init && git add . && git commit -m "Buyer cabinet prototype"
 git branch -M main
-git remote add origin https://github.com/<LOGIN>/buyer-cabinet.git
-git push -u origin main
+gh repo create buyer-cabinet --public --source=. --push
+gh api -X POST repos/<LOGIN>/buyer-cabinet/pages -f build_type=workflow
+gh run list --limit 3          # адрес: https://<LOGIN>.github.io/buyer-cabinet/
 ```
+На бесплатном тарифе GitHub Pages работает только для **публичного** репозитория — это и есть цена
+отсутствия сервера, наряду с отказами от записи в БД.
+
+### Бекенд (если всё-таки понадобится живым)
+```bash
+printf 'API_KEY=%s\n' "$(openssl rand -hex 32)" > .env
+docker compose up -d --build          # http://localhost:8000, фронт раздаёт сам бекенд
+```
+Если при этом фронт остаётся на Pages, а API уезжает на другой адрес, мало поднять бекенд: нужно
+выставить `CORS_ORIGINS` и передать тот же ключ через `window.__CABINET_API_KEY__` (см. «Доступ к API»),
+иначе запрос упрётся в предзапрос `OPTIONS` или в 401, и страница молча вернётся на статику.
+
+
