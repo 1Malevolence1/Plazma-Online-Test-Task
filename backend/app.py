@@ -1,40 +1,24 @@
 # Простой бекенд: FastAPI + SQLAlchemy + Postgres. Отдаёт API и тот же статический фронтенд.
-import os
-
 from fastapi import Depends, FastAPI, HTTPException
-from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from auth import API_KEY_HEADER, require_api_key
 from db import get_db
 import models
 from seed import seed
 
 app = FastAPI(title="Cabinet backend")
-
-# Ключ в заголовке — предзапрос OPTIONS, поэтому при раздельном хостинге фронта и бекенда
-# нужно явно разрешить происхождение фронта. Пусто => same-origin, CORS не нужен.
-cors_origins = [o.strip() for o in os.environ.get("CORS_ORIGINS", "").split(",") if o.strip()]
-if cors_origins:
-    app.add_middleware(
-        CORSMiddleware,
-        allow_origins=cors_origins,
-        allow_methods=["GET", "POST"],
-        allow_headers=[API_KEY_HEADER, "Content-Type"],
-    )
-
 seed()
 
 
-@app.get("/api/health", dependencies=[Depends(require_api_key)])
+@app.get("/api/health")
 def health(db: Session = Depends(get_db)):
     db.execute(select(1))
     return {"ok": True}
 
 
-@app.get("/api/order", dependencies=[Depends(require_api_key)])
+@app.get("/api/order")
 def get_order(db: Session = Depends(get_db)):
     o = db.scalars(select(models.Order).order_by(models.Order.id).limit(1)).first()
     if o is None:
@@ -66,7 +50,7 @@ def get_order(db: Session = Depends(get_db)):
     }
 
 
-@app.post("/api/order/pay", dependencies=[Depends(require_api_key)])
+@app.post("/api/order/pay")
 def pay(db: Session = Depends(get_db)):
     o = db.scalars(select(models.Order).order_by(models.Order.id).limit(1)).first()
     if o is None:

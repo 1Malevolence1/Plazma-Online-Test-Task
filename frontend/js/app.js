@@ -2,7 +2,6 @@
 // Демо-состояния — клиентские маски над реальным заказом; повторных запросов на переключение нет.
 import { DEMO_STATES, PROCESSING_STEPS } from "./statuses.js";
 import { buildView, formatMoney, checkData, specCsv, processLog } from "./model.js";
-import { API_KEY, API_KEY_HEADER } from "./config.js";
 
 const $ = (s) => document.querySelector(s);
 const esc = (v) => String(v).replace(/[&<>"']/g, (c) => (
@@ -38,10 +37,8 @@ function toast(msg) {
 
 async function loadOrder() {
   try {
-    const r = await fetch("api/order", { headers: { [API_KEY_HEADER]: API_KEY } });
+    const r = await fetch("api/order");
     if (r.ok) return await r.json();
-    // Иначе 401 из-за ключа неотличим от «бекенда нет»: страница молча покажет статику.
-    console.warn(`GET api/order -> ${r.status}, показаны статические данные из data/order.json`);
   } catch (e) { /* бекенда нет — статический фолбэк */ }
   const r = await fetch("data/order.json");
   if (!r.ok) throw new Error("HTTP " + r.status);
